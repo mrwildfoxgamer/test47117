@@ -1,0 +1,1489 @@
+<html>
+<body>
+<pre>
+===== 01_preprocessing_iris.py =====
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.model_selection import train_test_split
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/iris.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+
+print("\nShape:", data.shape)
+
+print("\nDataset Information")
+print(data.info())
+
+print("\nStatistical Summary")
+print(data.describe())
+
+# -----------------------------
+# Encode Categorical Labels
+# -----------------------------
+encoder = LabelEncoder()
+data["species"] = encoder.fit_transform(data["species"])
+
+print("\nEncoded Labels")
+print(data.head())
+
+# -----------------------------
+# Separate Features and Target
+# -----------------------------
+X = data.drop("species", axis=1)
+y = data["species"]
+
+# -----------------------------
+# Train-Test Split
+# -----------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# -----------------------------
+# Feature Scaling
+# -----------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nScaled Features (First 5 rows)")
+print(X_train_scaled[:5])
+
+print("\nPreprocessing Completed Successfully!")
+
+
+===== 02_preprocessing_titanic.py =====
+
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.model_selection import train_test_split
+
+# ---------------------------------------
+# Load Dataset
+# ---------------------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/Titanic-Dataset.csv"
+data = pd.read_csv(file_path)
+
+print("First Five Records")
+print(data.head())
+
+print("\nDataset Information")
+print(data.info())
+
+print("\nMissing Values")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Drop Unnecessary Columns
+# ---------------------------------------
+data = data.drop(columns=["PassengerId", "Name", "Ticket", "Cabin"])
+
+# ---------------------------------------
+# Handle Missing Values
+# ---------------------------------------
+# Numerical column
+age_imputer = SimpleImputer(strategy="mean")
+data["Age"] = age_imputer.fit_transform(data[["Age"]])
+
+# Categorical column
+embarked_imputer = SimpleImputer(strategy="most_frequent")
+data["Embarked"] = embarked_imputer.fit_transform(data[["Embarked"]]).ravel()
+
+print("\nMissing Values After Imputation")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Encode Categorical Variables
+# ---------------------------------------
+data["Sex"] = LabelEncoder().fit_transform(data["Sex"])
+data["Embarked"] = LabelEncoder().fit_transform(data["Embarked"])
+
+print("\nAfter Encoding")
+print(data.head())
+
+# ---------------------------------------
+# Separate Features and Target
+# ---------------------------------------
+X = data.drop("Survived", axis=1)
+y = data["Survived"]
+
+# ---------------------------------------
+# Train-Test Split
+# ---------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# ---------------------------------------
+# Feature Scaling
+# ---------------------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nPreprocessing Completed Successfully!")
+
+
+===== 03_simple_linear_regression.py =====
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+# Sales prediction using advertisement through TV
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/linearregression code/Company_data.csv"
+advertising = pd.read_csv(file_path)
+
+print(advertising.head())
+print("\nShape:", advertising.shape)
+print(advertising.info())
+print(advertising.describe())
+
+# Creating X and y
+X = advertising[["TV"]]
+y = advertising["Sales"]
+
+# Splitting into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, train_size=0.7, test_size=0.3, random_state=100)
+
+# Feature Scaling
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Train the model
+slr = LinearRegression()
+slr.fit(X_train_scaled, y_train)
+
+print("\nIntercept:", slr.intercept_)
+print("Coefficients:", slr.coef_)
+
+# Predict on the test set
+y_pred = slr.predict(X_test_scaled)
+
+# Model Evaluation
+print("\nMAE :", round(mean_absolute_error(y_test, y_pred), 2))
+print("MSE :", round(mean_squared_error(y_test, y_pred), 2))
+print("RMSE:", round(np.sqrt(mean_squared_error(y_test, y_pred)), 2))
+print("R2 Score:", round(r2_score(y_test, y_pred), 2))
+
+# Plot outputs
+order = np.argsort(X_test_scaled[:, 0])
+plt.scatter(X_test_scaled, y_test, color="black")
+plt.plot(X_test_scaled[order], y_pred[order], color="blue", linewidth=3)
+plt.xlabel("TV (standardized)")
+plt.ylabel("Sales")
+plt.title("Simple Linear Regression")
+plt.show()
+
+
+===== 04_multiple_linear_regression.py =====
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+# Sales prediction using advertisement through TV, Radio and Newspaper
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/linearregression code/Company_data.csv"
+advertising = pd.read_csv(file_path)
+
+print(advertising.head())
+print("\nShape:", advertising.shape)
+print(advertising.info())
+print(advertising.describe())
+
+# Creating X and y
+X = advertising[["TV", "Radio", "Newspaper"]]
+y = advertising["Sales"]
+
+# Splitting into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, train_size=0.7, test_size=0.3, random_state=100)
+
+# Feature Scaling
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Train the model
+mlr = LinearRegression()
+mlr.fit(X_train_scaled, y_train)
+
+# Display the y intercept and the feature coefficients
+print("\nIntercept:", mlr.intercept_)
+print("Coefficients:")
+for feature, coef in zip(X.columns, mlr.coef_):
+    print(feature, ":", coef)
+
+# Predict on the test set
+y_pred = mlr.predict(X_test_scaled)
+
+# Actual vs predicted values
+comparison = pd.DataFrame({"Actual value": y_test, "Predicted value": y_pred})
+print("\n", comparison.head())
+
+# Model Evaluation
+print("\nMAE :", round(mean_absolute_error(y_test, y_pred), 2))
+print("MSE :", round(mean_squared_error(y_test, y_pred), 2))
+print("RMSE:", round(np.sqrt(mean_squared_error(y_test, y_pred)), 2))
+print("R2 Score:", round(r2_score(y_test, y_pred), 2))
+
+
+===== 05_logistic_regression_titanic.py =====
+
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# ---------------------------------------
+# Load Dataset
+# ---------------------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/Titanic-Dataset.csv"
+data = pd.read_csv(file_path)
+
+print("First Five Records")
+print(data.head())
+
+print("\nDataset Information")
+print(data.info())
+
+print("\nMissing Values")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Drop Unnecessary Columns
+# ---------------------------------------
+data = data.drop(columns=["PassengerId", "Name", "Ticket", "Cabin"])
+
+# ---------------------------------------
+# Handle Missing Values
+# ---------------------------------------
+# Numerical column
+age_imputer = SimpleImputer(strategy="mean")
+data["Age"] = age_imputer.fit_transform(data[["Age"]])
+
+# Categorical column
+embarked_imputer = SimpleImputer(strategy="most_frequent")
+data["Embarked"] = embarked_imputer.fit_transform(data[["Embarked"]]).ravel()
+
+print("\nMissing Values After Imputation")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Encode Categorical Variables
+# ---------------------------------------
+data["Sex"] = LabelEncoder().fit_transform(data["Sex"])
+data["Embarked"] = LabelEncoder().fit_transform(data["Embarked"])
+
+print("\nAfter Encoding")
+print(data.head())
+
+# ---------------------------------------
+# Separate Features and Target
+# ---------------------------------------
+X = data.drop("Survived", axis=1)
+y = data["Survived"]
+
+# ---------------------------------------
+# Train-Test Split
+# ---------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# ---------------------------------------
+# Feature Scaling
+# ---------------------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Create and train the Logistic Regression model
+model = LogisticRegression(random_state=42)
+model.fit(X_train_scaled, y_train)
+
+# Predict the test data
+y_pred = model.predict(X_test_scaled)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Predict survival of a new passenger
+# Pclass, Sex, Age, SibSp, Parch, Fare, Embarked
+new_passenger = pd.DataFrame([[3, 1, 25, 0, 0, 7.25, 2]], columns=X.columns)
+new_passenger_scaled = scaler.transform(new_passenger)
+
+prediction = model.predict(new_passenger_scaled)
+print(prediction)
+
+if prediction[0] == 1:
+    print("\nPassenger is predicted to SURVIVE.")
+else:
+    print("\nPassenger is predicted NOT to survive.")
+
+
+===== 06_knn_iris.py =====
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.model_selection import train_test_split
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/iris.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# -----------------------------
+# Encode Categorical Labels
+# -----------------------------
+encoder = LabelEncoder()
+data["species"] = encoder.fit_transform(data["species"])
+
+print("\nEncoded Labels")
+print(data.head())
+
+# -----------------------------
+# Separate Features and Target
+# -----------------------------
+X = data.drop(columns=["species"])
+y = data["species"]
+
+# -----------------------------
+# Train-Test Split
+# -----------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# -----------------------------
+# Feature Scaling
+# -----------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nScaled Features (First 5 rows)")
+print(X_train_scaled[:5])
+
+# Create and train the KNN classifier (k = 3)
+knn = KNeighborsClassifier(n_neighbors=3)
+knn.fit(X_train_scaled, y_train)
+
+# Predict on the test set
+y_pred = knn.predict(X_test_scaled)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Predict a new flower
+sample = pd.DataFrame([[5.1, 3.5, 1.4, 0.2]], columns=X.columns)
+sample_scaled = scaler.transform(sample)
+
+prediction = knn.predict(sample_scaled)
+print("\nPredicted Species:", encoder.inverse_transform(prediction)[0])
+
+
+===== 07_knn_titanic.py =====
+
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# ---------------------------------------
+# Load Dataset
+# ---------------------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/Titanic-Dataset.csv"
+data = pd.read_csv(file_path)
+
+print("First Five Records")
+print(data.head())
+
+print("\nDataset Information")
+print(data.info())
+
+print("\nMissing Values")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Drop Unnecessary Columns
+# ---------------------------------------
+data = data.drop(columns=["PassengerId", "Name", "Ticket", "Cabin"])
+
+# ---------------------------------------
+# Handle Missing Values
+# ---------------------------------------
+# Numerical column
+age_imputer = SimpleImputer(strategy="mean")
+data["Age"] = age_imputer.fit_transform(data[["Age"]])
+
+# Categorical column
+embarked_imputer = SimpleImputer(strategy="most_frequent")
+data["Embarked"] = embarked_imputer.fit_transform(data[["Embarked"]]).ravel()
+
+print("\nMissing Values After Imputation")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Encode Categorical Variables
+# ---------------------------------------
+data["Sex"] = LabelEncoder().fit_transform(data["Sex"])
+data["Embarked"] = LabelEncoder().fit_transform(data["Embarked"])
+
+print("\nAfter Encoding")
+print(data.head())
+
+# ---------------------------------------
+# Separate Features and Target
+# ---------------------------------------
+X = data.drop("Survived", axis=1)
+y = data["Survived"]
+
+# ---------------------------------------
+# Train-Test Split
+# ---------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# ---------------------------------------
+# Feature Scaling
+# ---------------------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Create and train the KNN classifier
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train_scaled, y_train)
+
+# Predict the test data
+y_pred = knn.predict(X_test_scaled)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Predict survival of a new passenger
+# Pclass, Sex, Age, SibSp, Parch, Fare, Embarked
+new_passenger = pd.DataFrame([[3, 1, 25, 0, 0, 7.25, 2]], columns=X.columns)
+new_passenger_scaled = scaler.transform(new_passenger)
+
+prediction = knn.predict(new_passenger_scaled)
+print(prediction)
+
+if prediction[0] == 1:
+    print("\nPassenger is predicted to SURVIVE.")
+else:
+    print("\nPassenger is predicted NOT to survive.")
+
+
+===== 08_decision_tree_iris.py =====
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.model_selection import train_test_split
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/iris.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# -----------------------------
+# Encode Categorical Labels
+# -----------------------------
+encoder = LabelEncoder()
+data["species"] = encoder.fit_transform(data["species"])
+
+print("\nEncoded Labels")
+print(data.head())
+
+# -----------------------------
+# Separate Features and Target
+# -----------------------------
+X = data.drop(columns=["species"])
+y = data["species"]
+
+# -----------------------------
+# Train-Test Split
+# -----------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# -----------------------------
+# Feature Scaling
+# -----------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nScaled Features (First 5 rows)")
+print(X_train_scaled[:5])
+
+# Create and train the Decision Tree
+dt = DecisionTreeClassifier(criterion="entropy", max_depth=3, random_state=42)
+dt.fit(X_train_scaled, y_train)
+
+# Predict on the test set
+y_pred = dt.predict(X_test_scaled)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Plot the Decision Tree
+plt.figure(figsize=(14, 8))
+plot_tree(dt, feature_names=X.columns, class_names=encoder.classes_, filled=True, rounded=True)
+plt.title("Decision Tree for Iris Classification")
+plt.show()
+
+# Predict a new flower
+sample = pd.DataFrame([[5.1, 3.5, 1.4, 0.2]], columns=X.columns)
+sample_scaled = scaler.transform(sample)
+
+prediction = dt.predict(sample_scaled)
+print("\nPredicted Species:", encoder.inverse_transform(prediction)[0])
+
+
+===== 09_decision_tree_car.py =====
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import OrdinalEncoder
+from sklearn.tree import DecisionTreeClassifier, plot_tree, export_text
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.model_selection import train_test_split
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/car_evaluation.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# Separate features (X) and target (y)
+X = data.drop(columns=["class"])
+y = data["class"]
+
+# Encode categorical features (OrdinalEncoder maps each category to a number)
+encoder = OrdinalEncoder()
+X_encoded = pd.DataFrame(encoder.fit_transform(X), columns=X.columns)
+
+# Train-Test Split (80% Train, 20% Test with Stratification)
+X_train, X_test, y_train, y_test = train_test_split(X_encoded, y, test_size=0.2, random_state=42, stratify=y)
+
+# Create and train the Decision Tree
+dt = DecisionTreeClassifier(criterion="entropy", max_depth=4, random_state=42)
+dt.fit(X_train, y_train)
+
+# Predict on the test set
+y_pred = dt.predict(X_test)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Print text rules of the Decision Tree
+print("\n--- Decision Tree Structure ---")
+print(export_text(dt, feature_names=list(X.columns)))
+
+# Plot the Decision Tree
+plt.figure(figsize=(16, 8))
+plot_tree(dt, feature_names=list(X.columns), class_names=dt.classes_, filled=True, rounded=True, fontsize=9)
+plt.title("Decision Tree for Car Evaluation Dataset")
+plt.tight_layout()
+plt.show()
+
+
+===== 10_naive_bayes_titanic.py =====
+
+import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+# ---------------------------------------
+# Load Dataset
+# ---------------------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/Titanic-Dataset.csv"
+data = pd.read_csv(file_path)
+
+print("First Five Records")
+print(data.head())
+
+print("\nDataset Information")
+print(data.info())
+
+print("\nMissing Values")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Drop Unnecessary Columns
+# ---------------------------------------
+data = data.drop(columns=["PassengerId", "Name", "Ticket", "Cabin"])
+
+# ---------------------------------------
+# Handle Missing Values
+# ---------------------------------------
+# Numerical column
+age_imputer = SimpleImputer(strategy="mean")
+data["Age"] = age_imputer.fit_transform(data[["Age"]])
+
+# Categorical column
+embarked_imputer = SimpleImputer(strategy="most_frequent")
+data["Embarked"] = embarked_imputer.fit_transform(data[["Embarked"]]).ravel()
+
+print("\nMissing Values After Imputation")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Encode Categorical Variables
+# ---------------------------------------
+data["Sex"] = LabelEncoder().fit_transform(data["Sex"])
+data["Embarked"] = LabelEncoder().fit_transform(data["Embarked"])
+
+print("\nAfter Encoding")
+print(data.head())
+
+# ---------------------------------------
+# Separate Features and Target
+# ---------------------------------------
+X = data.drop("Survived", axis=1)
+y = data["Survived"]
+
+# ---------------------------------------
+# Train-Test Split
+# ---------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# Create and train the Naive Bayes classifier
+NB = GaussianNB()
+NB.fit(X_train, y_train)
+
+# Predict the test data
+y_pred = NB.predict(X_test)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Predict survival of a new passenger
+# Pclass, Sex, Age, SibSp, Parch, Fare, Embarked
+new_passenger = pd.DataFrame([[3, 1, 25, 0, 0, 7.25, 2]], columns=X.columns)
+
+prediction = NB.predict(new_passenger)
+print(prediction)
+
+if prediction[0] == 1:
+    print("\nPassenger is predicted to SURVIVE.")
+else:
+    print("\nPassenger is predicted NOT to survive.")
+
+
+===== 11_ann_iris.py =====
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Input, Dense
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/iris.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# -----------------------------
+# Encode Categorical Labels
+# -----------------------------
+encoder = LabelEncoder()
+data["species"] = encoder.fit_transform(data["species"])
+
+print("\nEncoded Labels")
+print(data.head())
+
+# -----------------------------
+# Separate Features and Target
+# -----------------------------
+X = data.drop(columns=["species"])
+y = data["species"]
+
+# -----------------------------
+# Train-Test Split
+# -----------------------------
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nTraining Samples :", len(X_train))
+print("Testing Samples  :", len(X_test))
+
+# -----------------------------
+# Feature Scaling
+# -----------------------------
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nScaled Features (First 5 rows)")
+print(X_train_scaled[:5])
+
+# --------------------------------------------------
+# Create ANN model
+# --------------------------------------------------
+model = Sequential([
+    Input(shape=(4,)),
+    Dense(10, activation="relu"),
+    Dense(8, activation="relu"),
+    Dense(3, activation="softmax")
+])
+
+# Compile the model
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+
+# Train the ANN
+history = model.fit(X_train_scaled, y_train, epochs=100, batch_size=8, validation_split=0.2, verbose=1)
+
+# Make predictions
+y_prob = model.predict(X_test_scaled)
+y_pred = np.argmax(y_prob, axis=1)
+
+# Evaluate the model
+print("\nTest Accuracy:", accuracy_score(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred, target_names=encoder.classes_))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+# Plot training and validation accuracy
+plt.figure(figsize=(8, 5))
+plt.plot(history.history["accuracy"], label="Training Accuracy")
+plt.plot(history.history["val_accuracy"], label="Validation Accuracy")
+plt.title("ANN Training-Validation Accuracy")
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# Plot training and validation loss
+plt.figure(figsize=(8, 5))
+plt.plot(history.history["loss"], label="Training Loss")
+plt.plot(history.history["val_loss"], label="Validation Loss")
+plt.title("ANN Loss")
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# Predict a new flower
+sample = pd.DataFrame([[5.1, 3.5, 1.4, 0.2]], columns=X.columns)
+sample_scaled = scaler.transform(sample)
+
+prediction_probability = model.predict(sample_scaled)
+predicted_class = np.argmax(prediction_probability, axis=1)[0]
+predicted_label = encoder.inverse_transform([predicted_class])[0]
+
+print("\n----------------------------------")
+print("New Sample Prediction")
+print("----------------------------------")
+print("Input:", sample.values.tolist())
+print("Predicted class:", predicted_label)
+
+print("\nClass probabilities:")
+for class_name, probability in zip(encoder.classes_, prediction_probability[0]):
+    print(f"{class_name}: {probability:.4f}")
+
+
+===== 12_random_forest_car.py =====
+
+import pandas as pd
+from sklearn.preprocessing import OrdinalEncoder
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.model_selection import train_test_split
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/car_evaluation.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# Separate features (X) and target (y)
+X = data.drop(columns=["class"])
+y = data["class"]
+
+# Encode categorical features (OrdinalEncoder maps each category to a number)
+encoder = OrdinalEncoder()
+X_encoded = pd.DataFrame(encoder.fit_transform(X), columns=X.columns)
+
+# Train-Test Split (80% Train, 20% Test with Stratification)
+X_train, X_test, y_train, y_test = train_test_split(X_encoded, y, test_size=0.2, random_state=42, stratify=y)
+
+# Create and train the Random Forest model (n_estimators=100 builds 100 decision trees)
+RF = RandomForestClassifier(n_estimators=100, max_depth=None, random_state=42)
+RF.fit(X_train, y_train)
+
+# Predict on the test set
+y_pred = RF.predict(X_test)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+
+===== 13_svm_car.py =====
+
+import pandas as pd
+from sklearn.preprocessing import OrdinalEncoder, StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.model_selection import train_test_split
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/car_evaluation.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# Separate features (X) and target (y)
+X = data.drop(columns=["class"])
+y = data["class"]
+
+# Encode categorical features (OrdinalEncoder maps each category to a number)
+encoder = OrdinalEncoder()
+X_encoded = pd.DataFrame(encoder.fit_transform(X), columns=X.columns)
+
+# Train-Test Split (80% Train, 20% Test with Stratification)
+X_train, X_test, y_train, y_test = train_test_split(X_encoded, y, test_size=0.2, random_state=42, stratify=y)
+
+# Feature Scaling
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nScaled Features (First 5 rows)")
+print(X_train_scaled[:5])
+
+# Create and train the SVM classifier
+# kernel="rbf" : Gaussian Radial Basis Function
+# C=1.0        : regularization parameter (higher C penalizes misclassification more, risking overfitting)
+# gamma="scale": kernel bandwidth coefficient
+svm_model = SVC(kernel="rbf", C=1.0, gamma="scale")
+svm_model.fit(X_train_scaled, y_train)
+
+# Predict on the test set
+y_pred = svm_model.predict(X_test_scaled)
+
+# Evaluate the model
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Predict a new sample
+sample = pd.DataFrame([{
+    "buying": "vhigh",
+    "maint": "high",
+    "doors": "2",
+    "persons": "2",
+    "lug_boot": "small",
+    "safety": "low"
+}])
+
+# Encode, then scale the input features
+sample_encoded = pd.DataFrame(encoder.transform(sample), columns=X.columns)
+sample_scaled = scaler.transform(sample_encoded)
+
+prediction = svm_model.predict(sample_scaled)
+
+print("\nNew sample:")
+print(sample)
+print("Predicted car evaluation class:", prediction[0])
+
+
+===== 14_kmeans_iris.py =====
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/iris.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# -----------------------------
+# Separate Features (drop Target)
+# -----------------------------
+X = data.drop(columns=["species"])
+
+# -----------------------------
+# Feature Scaling
+# -----------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+print("\nScaled Features (First 5 rows)")
+print(X_scaled[:5])
+
+# Create the K-Means model and perform clustering
+kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
+y_kmeans = kmeans.fit_predict(X_scaled)
+
+print("\nCluster assignments:")
+print(y_kmeans)
+
+print("\nCluster centroids (standardized feature space):")
+print(kmeans.cluster_centers_)
+
+print("\nNumber of samples in each cluster:")
+for cluster in range(3):
+    print(f"Cluster {cluster}: {np.sum(y_kmeans == cluster)} samples")
+
+# Visualize the clusters (petal length vs petal width)
+plt.figure(figsize=(8, 6))
+plt.scatter(X_scaled[:, 2], X_scaled[:, 3], c=y_kmeans, cmap="viridis", s=60, edgecolor="black", label="Data points")
+
+centroids = kmeans.cluster_centers_
+plt.scatter(centroids[:, 2], centroids[:, 3], marker="X", s=250, color="red", edgecolor="black", label="Centroids")
+
+plt.xlabel("Petal Length (standardized)")
+plt.ylabel("Petal Width (standardized)")
+plt.title("K-Means Clustering on Iris Dataset (K=3)")
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+# Predict the cluster of a new flower
+sample = pd.DataFrame([[5.1, 3.5, 1.4, 0.2]], columns=X.columns)
+sample_scaled = scaler.transform(sample)
+
+print("\nPredicted Cluster:", kmeans.predict(sample_scaled)[0])
+
+
+===== 15_kmeans_titanic.py =====
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.cluster import KMeans
+
+# ---------------------------------------
+# Load Dataset
+# ---------------------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/Titanic-Dataset.csv"
+data = pd.read_csv(file_path)
+
+print("First Five Records")
+print(data.head())
+
+print("\nDataset Information")
+print(data.info())
+
+print("\nMissing Values")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Drop Unnecessary Columns
+# ---------------------------------------
+data = data.drop(columns=["PassengerId", "Name", "Ticket", "Cabin"])
+
+# ---------------------------------------
+# Handle Missing Values
+# ---------------------------------------
+# Numerical column
+age_imputer = SimpleImputer(strategy="mean")
+data["Age"] = age_imputer.fit_transform(data[["Age"]])
+
+# Categorical column
+embarked_imputer = SimpleImputer(strategy="most_frequent")
+data["Embarked"] = embarked_imputer.fit_transform(data[["Embarked"]]).ravel()
+
+print("\nMissing Values After Imputation")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Encode Categorical Variables
+# ---------------------------------------
+data["Sex"] = LabelEncoder().fit_transform(data["Sex"])
+data["Embarked"] = LabelEncoder().fit_transform(data["Embarked"])
+
+print("\nAfter Encoding")
+print(data.head())
+
+# ---------------------------------------
+# Separate Features and Target
+# ---------------------------------------
+# Remove the target column (clustering is unsupervised)
+X = data.drop("Survived", axis=1)
+
+# ---------------------------------------
+# Feature Scaling
+# ---------------------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Create the K-Means model and perform clustering
+kmeans = KMeans(n_clusters=2, random_state=42, n_init=10)
+y_kmeans = kmeans.fit_predict(X_scaled)
+
+print("\nCluster assignments:")
+print(y_kmeans)
+
+print("\nCluster centroids (standardized feature space):")
+print(kmeans.cluster_centers_)
+
+print("\nNumber of samples in each cluster:")
+for cluster in range(2):
+    print(f"Cluster {cluster}: {np.sum(y_kmeans == cluster)} samples")
+
+# Visualize the clusters (Age vs Fare)
+plt.figure(figsize=(8, 6))
+plt.scatter(X_scaled[:, 2], X_scaled[:, 5], c=y_kmeans, cmap="viridis", s=60, edgecolor="black", label="Data points")
+
+centroids = kmeans.cluster_centers_
+plt.scatter(centroids[:, 2], centroids[:, 5], marker="X", s=250, color="red", edgecolor="black", label="Centroids")
+
+plt.xlabel("Age (standardized)")
+plt.ylabel("Fare (standardized)")
+plt.title("K-Means Clustering on Titanic Dataset (K=2)")
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+
+===== 16_agglomerative_titanic.py =====
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+# ---------------------------------------
+# Load Dataset
+# ---------------------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/Titanic-Dataset.csv"
+data = pd.read_csv(file_path)
+
+print("First Five Records")
+print(data.head())
+
+print("\nDataset Information")
+print(data.info())
+
+print("\nMissing Values")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Drop Unnecessary Columns
+# ---------------------------------------
+data = data.drop(columns=["PassengerId", "Name", "Ticket", "Cabin"])
+
+# ---------------------------------------
+# Handle Missing Values
+# ---------------------------------------
+# Numerical column
+age_imputer = SimpleImputer(strategy="mean")
+data["Age"] = age_imputer.fit_transform(data[["Age"]])
+
+# Categorical column
+embarked_imputer = SimpleImputer(strategy="most_frequent")
+data["Embarked"] = embarked_imputer.fit_transform(data[["Embarked"]]).ravel()
+
+print("\nMissing Values After Imputation")
+print(data.isnull().sum())
+
+# ---------------------------------------
+# Encode Categorical Variables
+# ---------------------------------------
+data["Sex"] = LabelEncoder().fit_transform(data["Sex"])
+data["Embarked"] = LabelEncoder().fit_transform(data["Embarked"])
+
+print("\nAfter Encoding")
+print(data.head())
+
+# ---------------------------------------
+# Separate Features and Target
+# ---------------------------------------
+# Remove the target column (clustering is unsupervised)
+X = data.drop("Survived", axis=1)
+
+# ---------------------------------------
+# Feature Scaling
+# ---------------------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Create the Agglomerative Clustering model and perform clustering
+model = AgglomerativeClustering(n_clusters=3, linkage="ward")
+y_cluster = model.fit_predict(X_scaled)
+
+print("\nNumber of Passengers in Each Cluster:")
+for cluster in range(3):
+    print("Cluster", cluster, ":", np.sum(y_cluster == cluster), "passengers")
+
+print("\nCluster assignments:")
+print(y_cluster)
+
+# Generate the linkage matrix and plot the dendrogram
+# truncate_mode="lastp" shows only the last p merged clusters, p=30 limits the leaves shown
+Z = linkage(X_scaled, method="ward")
+
+plt.figure(figsize=(12, 6))
+dendrogram(Z, truncate_mode="lastp", p=30, leaf_rotation=90, leaf_font_size=10)
+plt.title("Dendrogram - Titanic Dataset")
+plt.xlabel("Clusters / Data Points")
+plt.ylabel("Linkage Distance")
+plt.tight_layout()
+plt.show()
+
+# Visualize the clusters (Age vs Fare)
+plt.figure(figsize=(10, 6))
+plt.scatter(X["Age"], X["Fare"], c=y_cluster, cmap="viridis", s=50, alpha=0.7)
+plt.xlabel("Age")
+plt.ylabel("Fare")
+plt.title("Agglomerative Clustering on Titanic Dataset (K=3)")
+plt.colorbar(label="Cluster")
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+
+===== 17_dbscan_moons.py =====
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_moons
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import DBSCAN
+from sklearn.metrics import silhouette_score
+
+# --------------------------------------------------
+# Generate the Make Moons dataset
+# --------------------------------------------------
+X, y_true = make_moons(n_samples=500, noise=0.08, random_state=42)
+
+print("Dataset shape:", X.shape)
+
+# Visualize data BEFORE clustering
+plt.figure(figsize=(8, 5))
+plt.scatter(X[:, 0], X[:, 1], s=40)
+plt.title("Moons Dataset Before Clustering")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.show()
+
+# Standardize the features
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+# Apply DBSCAN clustering
+dbscan = DBSCAN(eps=0.3, min_samples=5)
+y_pred = dbscan.fit_predict(X_scaled)
+
+# Display clustering results
+n_clusters = len(set(y_pred) - {-1})
+n_noise = np.sum(y_pred == -1)
+
+print("\nNumber of clusters:", n_clusters)
+print("Number of noise points:", n_noise)
+print("Cluster labels:", np.unique(y_pred))
+
+# Visualize data AFTER clustering
+plt.figure(figsize=(8, 5))
+plt.scatter(X[:, 0], X[:, 1], c=y_pred, cmap="viridis", s=40)
+plt.title("DBSCAN Clustering - Make Moons Dataset")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.colorbar(label="Cluster Label")
+plt.show()
+
+# Silhouette Score (noise points excluded, at least 2 clusters required)
+non_noise = y_pred != -1
+X_clustered = X_scaled[non_noise]
+labels_clustered = y_pred[non_noise]
+
+if len(np.unique(labels_clustered)) &gt;= 2:
+    score = silhouette_score(X_clustered, labels_clustered)
+    print("\nSilhouette Score:", round(score, 4))
+else:
+    print("\nSilhouette Score cannot be calculated.")
+    print("At least two non-noise clusters are required.")
+
+
+===== 18_dbscan_iris.py =====
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import DBSCAN
+from sklearn.metrics import silhouette_score
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/iris.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# -----------------------------
+# Separate Features and Target
+# -----------------------------
+X = data.drop(columns=["species"])
+y_true = data["species"]
+
+# -----------------------------
+# Feature Scaling
+# -----------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+print("\nScaled Features (First 5 rows)")
+print(X_scaled[:5])
+
+# Apply DBSCAN clustering
+dbscan = DBSCAN(eps=0.5, min_samples=5)
+y_pred = dbscan.fit_predict(X_scaled)
+
+# Display clustering results
+n_clusters = len(set(y_pred) - {-1})
+n_noise = np.sum(y_pred == -1)
+
+print("\nNumber of clusters:", n_clusters)
+print("Number of noise points:", n_noise)
+print("Cluster labels:", np.unique(y_pred))
+
+# Visualize data AFTER clustering (petal length vs petal width)
+plt.figure(figsize=(8, 5))
+plt.scatter(X["petal_length"], X["petal_width"], c=y_pred, cmap="viridis", s=50)
+plt.title("DBSCAN Clustering - Iris Dataset")
+plt.xlabel("Petal Length (cm)")
+plt.ylabel("Petal Width (cm)")
+plt.colorbar(label="Cluster Label")
+plt.show()
+
+# Silhouette Score (noise points excluded, at least 2 clusters required)
+non_noise = y_pred != -1
+X_clustered = X_scaled[non_noise]
+labels_clustered = y_pred[non_noise]
+
+if len(np.unique(labels_clustered)) &gt;= 2:
+    score = silhouette_score(X_clustered, labels_clustered)
+    print("\nSilhouette Score:", round(score, 4))
+else:
+    print("\nSilhouette Score cannot be calculated.")
+    print("At least two non-noise clusters are required.")
+
+# Visualize actual Iris species for comparison
+plt.figure(figsize=(8, 5))
+plt.scatter(X["petal_length"], X["petal_width"], c=pd.factorize(y_true)[0], cmap="viridis", s=50)
+plt.title("Actual Iris Species")
+plt.xlabel("Petal Length (cm)")
+plt.ylabel("Petal Width (cm)")
+plt.colorbar(label="Species Label")
+plt.show()
+
+
+===== 19_pca_iris.py =====
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+
+# -----------------------------
+# Load dataset
+# -----------------------------
+file_path = "Z:/Machine_learning Dr. Vimina/Machine Learning 2026/BCA H 2026/ML Lab Programs/iris.csv"
+data = pd.read_csv(file_path)
+
+print("Original Dataset")
+print(data.head())
+print(data.describe())
+
+# -----------------------------
+# Separate Features and Target
+# -----------------------------
+X = data.drop(columns=["species"])
+y = data["species"]
+
+# -----------------------------
+# Feature Scaling
+# -----------------------------
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+print("\nScaled Features (First 5 rows)")
+print(X_scaled[:5])
+
+# Apply PCA
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+# Display transformed data
+print("\nOriginal dimensions:", X_scaled.shape)
+print("Dimensions after PCA:", X_pca.shape)
+
+print("\nFirst five transformed samples:")
+print(X_pca[:5])
+
+# Explained variance: how much of the total variation in the original data each component captures
+print("\nExplained Variance Ratio:")
+for i, variance in enumerate(pca.explained_variance_ratio_):
+    print("PC", i + 1, ":", round(variance, 4))
+
+print("\nTotal variance retained:", round(sum(pca.explained_variance_ratio_) * 100, 2), "%")
+
+# Visualize data after PCA
+plt.figure(figsize=(8, 5))
+scatter = plt.scatter(X_pca[:, 0], X_pca[:, 1], c=pd.factorize(y)[0], cmap="viridis", s=40)
+plt.colorbar(scatter, label="Species")
+plt.title("Iris Dataset After PCA")
+plt.xlabel("Principal Component 1")
+plt.ylabel("Principal Component 2")
+plt.show()
+
+# Visualize original features for comparison (petal length vs petal width)
+plt.figure(figsize=(8, 5))
+scatter = plt.scatter(X["petal_length"], X["petal_width"], c=pd.factorize(y)[0], cmap="viridis", s=50)
+plt.colorbar(scatter, label="Species")
+plt.title("Actual Iris Species")
+plt.xlabel("Petal Length (cm)")
+plt.ylabel("Petal Width (cm)")
+plt.show()
+
+
+
+===== requirements =====
+
+pip install pandas numpy scikit-learn matplotlib scipy tensorflow
+
+
+</pre>
+</body>
+</html>
